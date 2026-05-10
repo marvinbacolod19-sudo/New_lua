@@ -1,0 +1,51 @@
+-- MM2 Tap-to-Shoot Murderer (Optimized for Mobile/Delta)
+-- GeminiXD 2108 Tech | Pure Precision
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local localPlayer = Players.LocalPlayer
+
+-- Function: Hanapin ang Murderer sa lobby
+local function getMurderer()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= localPlayer and player.Character then
+            local char = player.Character
+            -- Check kung may Knife sa kamay o sa bag
+            if char:FindFirstChild("Knife") or player.Backpack:FindFirstChild("Knife") then
+                return char:FindFirstChild("Head") -- Target Head para instant delete
+            end
+        end
+    end
+    return nil
+end
+
+-- Function: Trigger the Shoot
+local function shootMurderer()
+    local targetHead = getMurderer()
+    local character = localPlayer.Character
+    local gun = character and character:FindFirstChild("Gun")
+
+    if gun and targetHead then
+        -- MM2 Gun Remote: Ito ang nag-uutos sa game na barilin ang target
+        local shootEvent = ReplicatedStorage:FindFirstChild("ShootGun", true) or ReplicatedStorage:FindFirstChild("GunShot", true)
+        
+        if shootEvent and shootEvent:IsA("RemoteEvent") then
+            -- I-fire ang event rekta sa ulo ng murderer
+            shootEvent:FireServer(targetHead.Position)
+        end
+    end
+end
+
+-- Mobile/Desktop Tap Detection
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    
+    -- Kung nag-tap sa screen (Mobile) o Mouse Click (PC)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        pcall(shootMurderer)
+    end
+end)
+
+-- GeminiXD: One tap, one kill. Clean work, Admin. 🤙🔥
